@@ -1,0 +1,5 @@
+demo:
+  checkpoint_dir: "checkpoints/fastconformer_gigaspeech/2026-02-03_03-19-57/epoch=10-val_loss=5.7141.ckpt"
+  
+  sample_rate: 16000
+  vad_threshold: 0.5

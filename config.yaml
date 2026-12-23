@@ -1,0 +1,110 @@
+name: "fastconformer_gigaspeech"
+seed: 42
+
+exp_manager:
+  exp_dir: "results"
+  name: "fastconformer_gigaspeech"
+  create_tensorboard_logger: False
+  create_checkpoint_callback: True
+  checkpoint_callback_params:
+    monitor: "val_loss"
+    mode: "min"
+    save_top_k: 3
+    save_last: True
+    filename: "{epoch}-{val_loss:.4f}"
+  create_early_stopping_callback: True
+  early_stopping_callback_params:
+    monitor: "val_loss"
+    mode: "min"
+    patience: 5
+    min_delta: 0.001
+    verbose: True
+  resume_if_exists: False
+  resume_ignore_no_checkpoint: True
+
+trainer:
+  devices: 1
+  accelerator: "gpu"
+  max_epochs: 40
+  log_every_n_steps: 50
+  val_check_interval: 1.0
+  accumulate_grad_batches: 4
+  precision: 32
+  gradient_clip_val: 5.0              
+  gradient_clip_algorithm: "norm"
+
+data_prep:
+  input_manifest: "data/raw/train_raw.json"
+  output_dir: "data/manifests"
+  target_hours: 400
+  processed_dir: "data/processed"
+  manifest_names:
+    train: "train.json"
+    validation: "validation.json"
+    train_raw: "train_raw.json"
+    validation_raw: "validation_raw.json"
+
+augmentation:
+  default:
+    n_concat: [2, 3]
+    silence_ms: [30, 300]
+    noise_db: [-25, -15]
+    noise_types: ["white", "babble", "music", "traffic", "office", "cafe", "wind_rain", "household", "fan_noise", "construction"]
+
+tuning:
+  param_grid:
+    endpoint_threshold: [0.1, 0.2, 0.3, 0.4]
+  eval_manifest: "/home/jpong/Workspace/testset-03feb/testset-03feb/test_manifest.json"
+  composite_score:
+    wer_weight: 0.7
+    latency_weight: 0.3
+    ref_wer: 0.20
+    ref_latency: 100.0
+  audio:
+    sample_rate: 16000
+    min_segment_samples: 100
+  vad:
+    frame_duration: 0.02
+
+model:
+  base_beta: 0.1
+  adaptive_enabled: true
+  max_silence: 500.0
+  min_silence: 10.0
+  min_beta: 0.05
+  max_beta: 0.5
+  beta_schedule: "constant"
+  weight_transfer_source: "pyf98/librispeech_conformer"
+  base_model_name: "pyf98/librispeech_conformer"
+  ctc_weight: 0.3
+
+  audio:
+    sample_rate: 16000
+    min_segment_samples: 100
+
+  trainer:
+    max_epochs: 40
+
+  train_ds:
+    batch_size: 8
+    num_workers: 4
+    pin_memory: true
+    shuffle: true
+  validation_ds:
+    batch_size: 8
+    num_workers: 4
+    pin_memory: true
+    shuffle: false
+  optim:
+    name: "adamw"
+    lr: 1e-5
+    betas: [0.9, 0.999]
+    weight_decay: 0.0                 
+    sched:
+      name: "CosineAnnealing"
+      warmup_ratio: 0.08
+      min_lr: 1e-6
+
+hydra:
+  run:
+    dir: results/${name}/${now:%Y-%m-%d_%H-%M-%S}

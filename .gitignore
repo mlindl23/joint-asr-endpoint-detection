@@ -1,0 +1,37 @@
+# Demo audio and generated validation reports
+/demo_audio.wav
+validation_issues.json
+
+# Tool runtime files
+/.github/modernize/
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local datasets, checkpoints, and experiment outputs
+/data/
+/checkpoints/
+/results/
+/outputs/
+/multirun/
+/lightning_logs/
+/wandb/
+*.ckpt
+*.nemo
+
+# Local secrets
+.env
+.env.*
+!.env.example
+/.aws/
+
+# OS metadata
+.DS_Store
+Thumbs.db
